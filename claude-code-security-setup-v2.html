@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code セキュリティ一括セットアップガイド v2</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --navy:  #1a2744;
+    --blue:  #2563eb;
+    --lblue: #dbeafe;
+    --green: #15803d;
+    --lgreen:#dcfce7;
+    --amber: #92400e;
+    --lamber:#fef3c7;
+    --gray:  #374151;
+    --lgray: #f3f4f6;
+    --mid:   #6b7280;
+    --new:   #7c3aed;
+    --lnew:  #ede9fe;
+    --red:   #991b1b;
+    --lred:  #fee2e2;
+    --border:#e5e7eb;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 13px;
+    color: var(--gray);
+    background: #fff;
+    line-height: 1.7;
+    padding: 32px;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  /* タイトル */
+  .title-block {
+    background: var(--navy);
+    border-radius: 10px;
+    padding: 22px 28px;
+    margin-bottom: 20px;
+  }
+  .title-block h1 {
+    color: #fff;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 6px;
+  }
+  .title-block .sub {
+    color: #bfdbfe;
+    font-size: 12px;
+  }
+
+  /* info box */
+  .info-box {
+    background: var(--lblue);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 12.5px;
+    margin-bottom: 20px;
+    line-height: 1.7;
+  }
+  .info-box.green  { background: var(--lgreen); }
+  .info-box.amber  { background: var(--lamber); color: var(--amber); }
+  .info-box.new    { background: var(--lnew); color: #4c1d95; }
+
+  /* セクションヘッダー */
+  .sec-header {
+    background: var(--lblue);
+    color: var(--navy);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    margin: 24px 0 12px;
+  }
+  .sec-header.green { background: var(--lgreen); color: var(--green); }
+
+  /* 見出し */
+  h2 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--navy);
+    margin: 22px 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  h3 {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--blue);
+    margin: 14px 0 6px;
+  }
+  h3.green { color: var(--green); }
+
+  .badge-new {
+    background: var(--lnew);
+    color: var(--new);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  /* コードブロック */
+  pre {
+    background: var(--lgray);
+    border-radius: 7px;
+    padding: 12px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    line-height: 1.65;
+    color: #1e293b;
+    overflow-x: auto;
+    margin: 8px 0;
+    white-space: pre;
+  }
+
+  /* テーブル */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin: 10px 0;
+  }
+  th {
+    background: var(--navy);
+    color: #fff;
+    font-weight: 700;
+    padding: 7px 10px;
+    text-align: left;
+  }
+  td {
+    padding: 6px 10px;
+    border: 0.5px solid var(--border);
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: var(--lgray); }
+  tr.new td { background: var(--lnew); }
+  td.num { text-align: center; color: var(--new); font-weight: 700; }
+
+  /* 区切り線 */
+  hr { border: none; border-top: 0.5px solid var(--border); margin: 20px 0; }
+
+  p { margin-bottom: 6px; }
+  ul { padding-left: 18px; }
+  li { margin-bottom: 4px; }
+
+  .prompt-wrapper {
+    border: 2px solid var(--lgreen);
+    border-radius: 10px;
+    padding: 20px 22px;
+    margin: 16px 0;
+  }
+  .prompt-label {
+    background: var(--green);
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 5px 14px;
+    border-radius: 5px;
+    display: inline-block;
+    margin-bottom: 14px;
+  }
+
+  footer {
+    text-align: center;
+    font-size: 11px;
+    color: var(--mid);
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 0.5px solid var(--border);
+  }
+
+  @media print {
+    body { padding: 16px; }
+    pre { font-size: 10px; }
+    h2 { page-break-before: auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- タイトル -->
+<div class="title-block">
+  <h1>Claude Code セキュリティ一括セットアップガイド v2</h1>
+  <div class="sub">v1 から .claudeignore / MCP 許可リスト / バージョン管理 / サンドボックスルールを追加</div>
+</div>
+
+<div class="info-box">
+  このガイドは Claude Code（CC）の初期状態に、セキュリティ設定を一発で構築するためのプロンプトです。<br>
+  下の「セットアップ用プロンプト」をそのまま Claude Code に貼り付けて実行してください。<br>
+  <strong style="color:var(--new)">★ 今回追加</strong> マークの項目が v1 から新たに補強された項目です。
+</div>
+
+<!-- 構築内容一覧 -->
+<div class="sec-header">何が構築されるか</div>
+<table>
+  <thead><tr><th style="width:6%">#</th><th style="width:42%">内容</th><th>効果</th></tr></thead>
+  <tbody>
+    <tr><td class="num">1</td><td>CLAUDE.md にセキュリティルール追記</td><td>全会話で自動適用されるコード生成ルール</td></tr>
+    <tr><td class="num">2</td><td>settings.json に deny 権限設定</td><td>AI が .env / 秘密鍵 / 認証情報を読み書きできないよう物理ブロック</td></tr>
+    <tr><td class="num">3</td><td>git commit/push 前のシークレットスキャン</td><td>機密ファイルのコミットを自動ブロック</td></tr>
+    <tr><td class="num">4</td><td>Edit/Write 時のコンテンツスキャン</td><td>API キー等のハードコードを自動ブロック</td></tr>
+    <tr><td class="num">5</td><td>SessionStart フック</td><td>長時間セッションでルールが消えないよう再注入</td></tr>
+    <tr><td class="num">6</td><td>セキュリティ監査スキル</td><td>「セキュリティチェック」と言うだけで監査実行</td></tr>
+    <tr><td class="num">7</td><td>グローバル .gitignore</td><td>git 全体で機密ファイルを除外</td></tr>
+    <tr class="new"><td class="num">★8</td><td>.claudeignore（新規追加）</td><td>AI のコンテキストから機密ファイルをファイルシステムレベルで物理除外</td></tr>
+    <tr class="new"><td class="num">★9</td><td>MCP 許可リスト設定（新規追加）</td><td>信頼済みの MCP サーバーだけを有効化。未知サーバーを全拒否</td></tr>
+    <tr class="new"><td class="num">★10</td><td>バージョン管理・更新確認（新規追加）</td><td>CVE 対応のため月次更新確認の手順を記録</td></tr>
+    <tr class="new"><td class="num">★11</td><td>サンドボックス実行ルール（新規追加）</td><td>外部連携スクリプトは /sandbox で実行するルールを明文化</td></tr>
+  </tbody>
+</table>
+
+<!-- 仕組みの概要 -->
+<div class="sec-header">仕組みの概要</div>
+<pre>あなた（人間）
+│
+├─ コードを書かせる
+│   └─ CLAUDE.md のルールが常に適用 ──── 安全なコードを生成
+│
+├─ git commit させる
+│   └─ secret-scan.sh が発火 ──────────── .env 等がステージングされていたらブロック
+│
+├─ ファイルを編集・作成させる
+│   ├─ settings.json の deny ──────────── .env 等はそもそも開けない
+│   ├─ .claudeignore ★NEW ─────────────── コンテキストへの読み込み自体をブロック
+│   └─ content-secret-scan.sh ─────────── API キーのハードコードをブロック
+│
+├─ MCP サーバーを使う
+│   └─ enabledMcpServers 許可リスト ★NEW ── 未知サーバーは起動不可
+│
+└─ 長時間作業してコンテキスト圧縮が起きる
+    └─ SessionStart フック ─────────────── ルールを再注入</pre>
+
+<hr>
+
+<!-- ============ プロンプト本体 ============ -->
+<div class="sec-header green">セットアップ用プロンプト（ここから下をすべてコピーして Claude Code に貼り付けてください）</div>
+
+<div class="prompt-wrapper">
+<span class="prompt-label">ここからコピー</span>
+
+<p>Claude Code のセキュリティ設定を一括で構築してください。</p>
+<p>私の環境はまだ初期状態なので、すべて新規作成で大丈夫です。</p>
+<p>既にファイルがある場合は上書きせず追記・マージしてください。</p>
+<p>迷うことがあれば実行前に確認してください。</p>
+
+<!-- 1. CLAUDE.md -->
+<h2>1. グローバル CLAUDE.md（セキュリティルール）</h2>
+<p><code>~/.claude/CLAUDE.md</code> を作成し、以下の内容を記述してください。既にファイルがある場合は末尾に追記してください。</p>
+<pre>--- ここから CLAUDE.md に書く内容 ---
+
+# セキュリティルール（必須）
+
+## コード生成ルール
+1. パスワード・APIキー・秘密鍵をコードに直書きするな。環境変数から読め。
+2. .env.example に実際の値を書くな。プレースホルダーにしろ。
+3. SQL は必ずパラメータ化クエリか ORM を使え。文字列結合禁止。
+4. eval() 禁止。dangerouslySetInnerHTML 禁止。
+5. ユーザー入力は全てバリデーションしろ。
+6. 認証エンドポイントには Rate Limiting を付けろ。
+7. エラーを握りつぶすな。最低限ログに出せ。
+8. 外部 API リクエストにはタイムアウトを設定しろ。
+9. ログに個人情報を出力するな。マスキングしろ。
+10. 依存パッケージ追加時はバージョン固定。@latest 禁止。
+    事前に npm audit 等で脆弱性確認。
+11. 新規プロジェクト作成時は .gitignore に .env, *.key, *.pem,
+    credentials*.json, service-account*.json を必ず含めろ。
+12. 外部 Web サービスと連携するスクリプト実行時は /sandbox を使え。★NEW
+
+## AI ファイルアクセス制限
+以下のファイルは読み取り・参照・要約・内容推測を絶対にするな:
+- **/.env*（.env.example は除く）
+- **/*.pem, **/*.key, **/*.p12, **/*.pfx
+- **/service-account*.json, **/*credentials*
+- **/.aws/*, **/.ssh/*, **/.config/gcloud/*
+
+--- ここまで ---</pre>
+
+<!-- 2. settings.json -->
+<h2>2. settings.json（権限・フック・MCP 許可リスト）</h2>
+<p><code>~/.claude/settings.json</code> を作成してください。既にある場合はマージしてください。</p>
+<pre>{
+  "permissions": {
+    "deny": [
+      "Bash(rm -rf *)", "Bash(rm -r /)", "Bash(dd *)", "Bash(mkfs *)",
+      "Edit(.env*)", "Edit(*.pem)", "Edit(*.key)", "Edit(*.p12)",
+      "Edit(*secret*)", "Edit(*credential*)", "Edit(*service-account*)",
+      "Edit(.ssh/*)", "Edit(.aws/*)",
+      "Write(.env*)", "Write(*.pem)", "Write(*.key)", "Write(*.p12)",
+      "Write(*secret*)", "Write(*credential*)", "Write(*service-account*)",
+      "Write(.ssh/*)", "Write(.aws/*)",
+      "Read(.env)", "Read(.env.*)", "Read(*.pem)", "Read(*.key)",
+      "Read(*.p12)", "Read(*service-account*.json)",
+      "Read(.aws/*)", "Read(.ssh/id_*)"
+    ]
+  },
+  "enabledMcpServers": ["gdrive", "gmail", "gcal"],
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [{"type": "command",
+                   "command": "bash ~/.claude/hooks/secret-scan.sh"}]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [{"type": "command",
+                   "command": "bash ~/.claude/hooks/content-secret-scan.sh"}]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [{"type": "command",
+                   "command": "echo '[SECURITY] Secrets->env / No eval / Param SQL / Validate input / Rate limit / No PII log / .gitignore .env*.key*.pem / Timeouts / Pin deps / /sandbox for external'"}]
+      }
+    ]
+  }
+}</pre>
+<div class="info-box new">
+  <strong>★ enabledMcpServers について：</strong>
+  実際に使うサーバー名だけ列挙してください。Google Drive / Gmail / Calendar 以外のサーバーを追加する場合は、そのサーバーが信頼できるか確認してから追記してください。
+</div>
+
+<!-- 3. フック -->
+<h2>3. フックスクリプト（2 つ作成）</h2>
+
+<h3>3-A. ~/.claude/hooks/secret-scan.sh</h3>
+<pre>【目的】git commit / push の実行前にステージングされたファイルをスキャンする
+
+【仕様】
+- stdin から JSON を読み取り tool_input.command を取得する
+- git commit / git push 以外のコマンドは即座に許可（exit 0）
+- ステージングされたファイル名が以下にマッチしたらブロック（exit 2 + stderr にメッセージ）:
+  .env  .env.*  *.pem  *.key  *.p12  *.pfx
+  secret  credential  service-account  .aws/  .ssh/
+- 差分内容に以下のパターンがあればブロック:
+  PRIVATE KEY  api_key=  apikey=  secret_key=
+  password=  access_token=  auth_token=
+- バイナリファイルはスキップすること
+- jq がなくても grep でフォールバック動作すること
+- 作成後 chmod +x すること</pre>
+
+<h3>3-B. ~/.claude/hooks/content-secret-scan.sh</h3>
+<pre>【目的】Edit / Write ツール実行前に書き込む内容をスキャンする
+
+【仕様】
+- stdin から JSON を読み取り new_string（Edit）または content（Write）と
+  file_path を取得
+- 内容が空なら許可（exit 0）
+- 対象ファイルが test / spec / mock / *.example / *.sample / *.md なら除外（exit 0）
+- 以下のパターンを検出したらブロック（exit 2 + stderr にメッセージ）:
+  - AWS Access Key（AKIA + 16 文字英数字）
+  - AWS Secret Key（aws_secret_access_key = 40 文字）
+  - GitHub Token（ghp_ / gho_ / ghs_ / ghr_ / github_pat_ + 20 文字以上）
+  - Slack Token（xoxb- / xoxp- / xoxs- / xoxa- + 20 文字以上）
+  - Google API Key（AIza + 35 文字）
+  - Private Key ブロック（-----BEGIN ... PRIVATE KEY-----）
+  - api_key / secret_key / password に実値がハードコードされている場合
+    ※ process.env / os.environ / os.getenv / placeholder /
+       your_ / changeme / TODO は除外
+- ブロック時は「Use environment variables instead of hardcoding secrets.」と表示
+- 作成後 chmod +x すること</pre>
+
+<!-- 4. .gitignore -->
+<h2>4. グローバル .gitignore</h2>
+<p>まず <code>git config --global core.excludesfile</code> で既存設定を確認してください。</p>
+<p>設定済み → そのファイルの末尾に追記 / 未設定 → <code>~/.config/git/ignore</code> を新規作成して <code>git config --global core.excludesfile</code> で適用</p>
+<pre># === Secrets & Credentials ===
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+service-account*.json
+*credentials*.json
+*secret*.json
+
+# === Cloud Configs ===
+.aws/
+.azure/
+.config/gcloud/
+
+# === Terraform ===
+*.tfstate
+*.tfstate.backup
+.terraform/
+
+# === Logs ===
+*.log
+logs/
+
+# === OS ===
+.DS_Store
+Thumbs.db</pre>
+
+<!-- 5. .claudeignore（NEW） -->
+<h2>5. .claudeignore（ファイルシステムレベルの除外） <span class="badge-new">★ 今回追加</span></h2>
+<div class="info-box new">
+  <strong>v1 からの追加点：</strong>
+  settings.json の deny は「AI へのお願い」ですが、.claudeignore はファイルシステムレベルで AI のコンテキストへの読み込み自体を物理ブロックします。二重防護になるため必ず作成してください。
+</div>
+<p><code>~/.claudeignore</code> をホームディレクトリに作成してください。（各プロジェクトルートにも同様のファイルを置くと完全です）</p>
+<pre># === 機密情報ファイル ===
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+
+# === クラウド認証情報 ===
+.aws/
+.azure/
+.config/gcloud/
+service-account*.json
+*credentials*.json
+*secret*.json
+
+# === SSH 鍵 ===
+.ssh/
+.ssh/id_*
+.ssh/known_hosts</pre>
+
+<!-- 6. セキュリティ監査スキル -->
+<h2>6. セキュリティ監査スキル</h2>
+<p><code>~/.claude/skills/security-audit/SKILL.md</code> を作成してください。</p>
+<pre>スキル定義:
+- name: security-audit
+- description: 「セキュリティチェック」「push して大丈夫？」
+  「API キー漏れてない？」「安全か確認して」で発動
+- 実行手順:
+  1. .gitignore に必須パターン（.env / *.pem / *.key / node_modules/ /
+     .venv/ 等）があるか確認。不足分を自動追記
+  2. .env ファイルのパーミッションを確認。644 なら 600 に自動修正
+  3. git 追跡されている機密ファイルがあれば git rm --cached で解除を提案
+  4. ソースコード内のハードコードキーを検索
+     （node_modules / .venv / .next は除外）
+  5. gitleaks がインストール済みなら実行
+  6. .claudeignore が存在するか確認。なければ作成を提案 ★NEW
+- レポート形式:
+  OK   問題なし
+  注意  自動修正済み
+  要対応  手動確認が必要
+- ルール:
+  - .env の中身はレポートに絶対含めない
+  - git push は自動で行わない。ユーザーに確認する
+  - わからない用語は一言説明を添える</pre>
+
+<!-- 7. バージョン管理（NEW） -->
+<h2>7. バージョン管理・更新確認ルール <span class="badge-new">★ 今回追加</span></h2>
+<div class="info-box new">
+  <strong>v1 からの追加点：</strong>
+  CVE-2025-55284 など Claude Code 自体の脆弱性が実際に報告されています。常に最新版を使うための月次確認手順を記録します。
+</div>
+<p><code>~/.claude/MAINTENANCE.md</code> を新規作成し、以下の内容を記述してください。</p>
+<pre># Claude Code メンテナンス記録
+
+## 月次チェックリスト（毎月 1 日に実施）
+
+### バージョン確認・更新
+claude --version
+npm update -g @anthropic-ai/claude-code
+
+### セキュリティ設定の確認
+cat ~/.claude/settings.json      # deny ルール・フック・MCP 許可リストを確認
+cat ~/.claudeignore              # 除外ファイルリストを確認
+ls ~/.claude/hooks/              # フックスクリプトの存在確認
+
+### 設定ドリフトチェック
+# enabledMcpServers に見知らぬサーバーが増えていないか確認
+# CLAUDE.md のセキュリティルールが削除されていないか確認
+
+## 更新履歴
+| 日付       | バージョン | 変更内容         |
+|------------|-----------|-----------------|
+| YYYY-MM-DD | X.X.X     | 初回セットアップ |</pre>
+
+<!-- 8. 完了報告 -->
+<h2>8. 完了報告</h2>
+<p>全て完了したら以下の表で報告してください。既存ファイルとの競合があった場合は何をどうマージしたか報告すること。</p>
+
+<table>
+  <thead><tr><th>項目</th><th>ファイル</th><th>状態</th></tr></thead>
+  <tbody>
+    <tr><td>CLAUDE.md ルール</td><td>~/.claude/CLAUDE.md</td><td>OK or 要確認</td></tr>
+    <tr><td>settings.json 権限+フック</td><td>~/.claude/settings.json</td><td>OK or 要確認</td></tr>
+    <tr><td>MCP 許可リスト</td><td>settings.json 内 enabledMcpServers</td><td>OK or 要確認</td></tr>
+    <tr><td>secret-scan.sh</td><td>~/.claude/hooks/secret-scan.sh</td><td>OK or 要確認</td></tr>
+    <tr><td>content-secret-scan.sh</td><td>~/.claude/hooks/content-secret-scan.sh</td><td>OK or 要確認</td></tr>
+    <tr><td>SessionStart フック</td><td>settings.json 内</td><td>OK or 要確認</td></tr>
+    <tr><td>セキュリティ監査スキル</td><td>~/.claude/skills/</td><td>OK or 要確認</td></tr>
+    <tr><td>グローバル .gitignore</td><td>git config --global</td><td>OK or 要確認</td></tr>
+    <tr class="new"><td>★ .claudeignore</td><td>~/.claudeignore</td><td>OK or 要確認</td></tr>
+    <tr class="new"><td>★ MAINTENANCE.md</td><td>~/.claude/MAINTENANCE.md</td><td>OK or 要確認</td></tr>
+  </tbody>
+</table>
+
+</div><!-- /prompt-wrapper -->
+
+<hr>
+
+<!-- 補足 -->
+<div class="sec-header green">補足：セットアップ後の使い方</div>
+
+<h3 class="green">普段の開発</h3>
+<p>特に意識する必要はありません。ルールとフックが自動で効きます。</p>
+
+<h3 class="green">セキュリティチェックしたいとき</h3>
+<ul>
+  <li>「セキュリティチェックして」</li>
+  <li>「push して大丈夫？」</li>
+  <li>「API キー漏れてない？」</li>
+</ul>
+
+<h3 class="green">外部サービスと連携するスクリプトを実行するとき ★NEW</h3>
+<p>Claude Code に <code>/sandbox</code> と入力してからスクリプトを実行させてください。ネットワークとファイルシステムが分離された安全な環境で動きます。</p>
+
+<h3 class="green">設定を確認・変更したいとき</h3>
+<table>
+  <thead><tr><th>ファイル</th><th>内容</th></tr></thead>
+  <tbody>
+    <tr><td>~/.claude/CLAUDE.md</td><td>AI へのルール（いつでも編集 OK）</td></tr>
+    <tr><td>~/.claude/settings.json</td><td>権限制御・フック設定・MCP 許可リスト</td></tr>
+    <tr><td>~/.claude/hooks/*.sh</td><td>スキャンスクリプト</td></tr>
+    <tr><td>~/.claude/skills/security-audit/SKILL.md</td><td>監査スキルの定義</td></tr>
+    <tr class="new"><td>~/.claudeignore</td><td>AI コンテキストから除外するファイル ★NEW</td></tr>
+    <tr class="new"><td>~/.claude/MAINTENANCE.md</td><td>月次チェック記録 ★NEW</td></tr>
+  </tbody>
+</table>
+
+<h3>注意事項</h3>
+<ul>
+  <li>.env.example や *.md は誤検知防止のため、コンテンツスキャンの対象外です</li>
+  <li>deny で指定したファイルは AI が物理的にアクセスできません（プロンプトでの回避不可）</li>
+  <li>グローバル .gitignore は Claude Code 以外の通常の git 操作にも適用されます</li>
+  <li>enabledMcpServers は使用するサーバーのみ列挙。不明なサーバーは有効にしないこと ★NEW</li>
+  <li>/sandbox は外部通信を伴うスクリプト実行時に積極的に使ってください ★NEW</li>
+  <li>MAINTENANCE.md の月次チェックを実施し、Claude Code を常に最新版に保ってください ★NEW</li>
+</ul>
+
+<footer>
+  Claude Code Security Setup Guide v2 ―
+  v1 追加項目：.claudeignore / MCP 許可リスト / バージョン管理 / サンドボックス実行ルール
+</footer>
+
+</body>
+</html>
